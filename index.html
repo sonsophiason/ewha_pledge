@@ -286,21 +286,36 @@
   function unsyncedCount(){ return load().filter(function(x){ return !x.synced; }).length; }
 
   /* ---------- 서버 통신 ---------- */
+  // 쓰기: no-cors 단순요청 → 프리플라이트/CORS 차단 회피.
+  // 응답 본문은 못 읽지만 전송 성공 시 OK로 간주(서버가 ID로 중복 제거 → 재전송 안전).
   function postRecord(rec){
     return fetch(CONFIG.ENDPOINT, {
       method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"}, // 단순요청 → CORS 프리플라이트 회피
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
       body: JSON.stringify({ action:"add", token:CONFIG.TOKEN, record:rec })
-    }).then(function(r){ return r.json(); }).then(function(j){
-      if(!j || !j.ok) throw new Error(j && j.error ? j.error : "server");
-      return j;
     });
   }
+  // 읽기: JSONP(<script> 주입)로 CORS 자체를 우회
   function listServer(){
-    var url = CONFIG.ENDPOINT + "?action=list&token=" + encodeURIComponent(CONFIG.TOKEN);
-    return fetch(url).then(function(r){ return r.json(); }).then(function(j){
-      if(!j || !j.ok) throw new Error(j && j.error ? j.error : "server");
-      return j.data || [];
+    return new Promise(function(resolve, reject){
+      var cb = "__pledgecb_" + Date.now() + "_" + Math.floor(Math.random()*10000);
+      var s = document.createElement("script");
+      var timer = setTimeout(function(){ cleanup(); reject(new Error("timeout")); }, 12000);
+      function cleanup(){
+        clearTimeout(timer);
+        try{ delete window[cb]; }catch(_){ window[cb]=undefined; }
+        if(s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cb] = function(resp){
+        cleanup();
+        if(resp && resp.ok){ resolve(resp.data||[]); }
+        else { reject(new Error(resp && resp.error || "server")); }
+      };
+      s.onerror = function(){ cleanup(); reject(new Error("network")); };
+      s.src = CONFIG.ENDPOINT + (CONFIG.ENDPOINT.indexOf("?")>-1 ? "&" : "?")
+            + "action=list&token=" + encodeURIComponent(CONFIG.TOKEN) + "&callback=" + cb;
+      document.body.appendChild(s);
     });
   }
   // 미전송 로컬 건들을 순서대로 전송
@@ -525,7 +540,7 @@
       setStatus("<span class='live'>● 중앙 수합 연결됨</span> · 전체 "+data.length+"건"+extra);
     }).catch(function(){
       paint(load(), false);
-      setStatus("서버 연결 실패 — 이 기기의 로컬 기록을 표시합니다. 네트워크/URL을 확인하세요.");
+      setStatus("서버 연결 실패 — 이 기기의 로컬 기록을 표시합니다. ① 배포 액세스 '모든 사용자' ② URL이 /exec ③ HTML·Code.gs의 TOKEN 일치 를 확인하세요.");
     });
   }
 
