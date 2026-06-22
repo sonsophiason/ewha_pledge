@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>정보보호서약서 · 이화의료아카데미</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" as="style" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root{
+    --teal:#0d6e66; --teal-deep:#0a534d; --teal-soft:#e7f1ef;
+    --ink:#1c2421; --ink-soft:#52605b; --line:#d9e0dd; --line-soft:#eef2f0;
+    --paper:#ffffff; --bg:#f1f4f3; --danger:#b3261e; --warn:#a86a13;
+    --radius:14px; --shadow:0 1px 2px rgba(28,36,33,.04), 0 14px 40px rgba(28,36,33,.07);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;
+    -webkit-text-size-adjust:100%;letter-spacing:-.01em;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .mark{width:34px;height:34px;border-radius:9px;flex:none;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;}
+  .brand b{font-size:14px;font-weight:700;}
+  .brand span{display:block;font-size:11.5px;color:var(--ink-soft);font-weight:500;}
+  .ghost-btn{border:1px solid var(--line);background:#fff;color:var(--ink-soft);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer;font-family:inherit;}
+  .ghost-btn:active{background:var(--line-soft);}
+  .paper{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:34px 30px 30px;}
+  .doc-title{text-align:center;font-size:24px;font-weight:800;letter-spacing:.06em;margin:0 0 4px;}
+  .doc-rule{height:3px;width:54px;background:var(--teal);border-radius:2px;margin:0 auto 22px;}
+  .lead{font-size:15px;margin:0 0 18px;}
+  .lead .date-slot{font-weight:700;color:var(--teal-deep);border-bottom:1.5px solid var(--teal);padding:0 4px;white-space:nowrap;}
+  ol.clauses{margin:0 0 20px;padding:0;list-style:none;counter-reset:c;}
+  ol.clauses li{counter-increment:c;position:relative;padding:11px 4px 11px 40px;font-size:14.5px;border-bottom:1px solid var(--line-soft);}
+  ol.clauses li:last-child{border-bottom:0;}
+  ol.clauses li::before{content:counter(c);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--teal-deep);font-size:13px;font-weight:700;display:grid;place-items:center;}
+  .closing{background:#f8faf9;border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;}
+  .closing b{color:var(--ink);}
+  .sign-zone{margin-top:26px;border-top:1px dashed var(--line);padding-top:24px;}
+  .fields{display:grid;gap:14px;grid-template-columns:1fr 1fr;}
+  .field.full{grid-column:1 / -1;}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  label .req{color:var(--danger);margin-left:2px;}
+  input[type=text],input[type=date]{width:100%;font-family:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
+  input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft);}
+  .sigwrap{grid-column:1 / -1;}
+  .sighead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .sigcanvas-box{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;}
+  #sigpad{display:block;width:100%;height:180px;touch-action:none;cursor:crosshair;}
+  .sig-hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#aeb8b4;font-size:13.5px;font-weight:500;}
+  .sig-hint.hidden{display:none;}
+  .sig-baseline{position:absolute;left:18px;right:18px;bottom:34px;border-bottom:1px dashed #d3dbd8;pointer-events:none;}
+  .link-btn{background:none;border:0;color:var(--ink-soft);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;padding:4px;}
+  .link-btn:active{color:var(--teal);}
+  .submit-row{margin-top:22px;}
+  .primary-btn{width:100%;border:0;background:var(--teal);color:#fff;font-family:inherit;font-size:16px;font-weight:700;padding:15px;border-radius:12px;cursor:pointer;transition:background .15s,transform .05s;}
+  .primary-btn:active{background:var(--teal-deep);transform:translateY(1px);}
+  .primary-btn:disabled{opacity:.55;cursor:not-allowed;}
+  .err{color:var(--danger);font-size:13px;font-weight:600;margin-top:10px;min-height:18px;text-align:center;}
+  .footer-note{text-align:center;margin-top:22px;font-size:12px;color:#9aa6a1;}
+  .done-card{text-align:center;padding:48px 24px;}
+  .done-mark{width:72px;height:72px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;margin:0 auto 18px;}
+  .done-mark svg{width:36px;height:36px;}
+  .done-card h2{font-size:21px;margin:0 0 6px;}
+  .done-card p{color:var(--ink-soft);font-size:14.5px;margin:0 0 26px;}
+  .done-card .sync-note{font-size:12.5px;color:var(--warn);font-weight:600;margin:-14px 0 22px;}
+  .overlay{position:fixed;inset:0;background:rgba(20,28,25,.46);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .overlay.show{display:flex;}
+  .modal{background:#fff;border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:360px;padding:26px 24px;}
+  .modal h3{margin:0 0 4px;font-size:18px;}
+  .modal p{margin:0 0 18px;font-size:13px;color:var(--ink-soft);}
+  .modal label{margin-top:12px;}
+  .modal .primary-btn{margin-top:18px;}
+  input[type=password]{width:100%;font-family:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:none;}
+  input[type=password]:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft);}
+  #adminView{display:none;}
+  .admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .admin-head h2{margin:0;font-size:20px;font-weight:800;}
+  .admin-head .count{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .admin-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .status-bar{font-size:12.5px;color:var(--ink-soft);margin:0 2px 14px;min-height:18px;}
+  .status-bar .pending{color:var(--warn);font-weight:700;}
+  .status-bar .live{color:var(--teal);font-weight:700;}
+  .table-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .tbl-scroll{overflow-x:auto;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:680px;}
+  thead th{background:#f6f8f7;text-align:left;font-weight:700;color:var(--ink-soft);font-size:12px;letter-spacing:.02em;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  tbody td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr:hover{background:#fafcfb;}
+  .sig-thumb{height:42px;width:auto;max-width:160px;border:1px solid var(--line-soft);border-radius:6px;background:#fff;cursor:pointer;}
+  .name-cell{font-weight:700;}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
+  .pill.s{background:var(--teal-soft);color:var(--teal-deep);}
+  .pill.p{background:#fbf0db;color:var(--warn);}
+  .del-btn{border:1px solid var(--line);background:#fff;color:var(--danger);font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer;font-family:inherit;}
+  .del-btn:active{background:#fdf0ef;}
+  .empty{padding:54px 20px;text-align:center;color:var(--ink-soft);font-size:14px;}
+  .empty .big{font-size:15px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;}
+  .lightbox{position:fixed;inset:0;background:rgba(20,28,25,.7);display:none;align-items:center;justify-content:center;z-index:60;padding:24px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:100%;max-height:80vh;background:#fff;border-radius:12px;padding:12px;}
+  @media (max-width:560px){
+    .paper{padding:26px 18px 22px;}
+    .fields{grid-template-columns:1fr;}
+    .doc-title{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== 서약서 / 입력 화면 =================== -->
+<div class="wrap" id="formView">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">이</div>
+      <div><b>이화의료아카데미</b><span>해부실습 견학프로그램</span></div>
+    </div>
+    <button class="ghost-btn" id="openAdmin">관리자</button>
+  </div>
+
+  <div class="paper">
+    <h1 class="doc-title">정보보호서약서</h1>
+    <div class="doc-rule"></div>
+
+    <p class="lead">
+      하기 본인은 <span class="date-slot" id="dateSlot">— 년 — 월 — 일</span>
+      이화의료원에서 시행되는 해부실습 견학프로그램에 참여하며 다음의 사항을 준수하여 실습에 참여 하겠습니다.
+    </p>
+
+    <ol class="clauses">
+      <li>해부견학 도중 시신의 모습이나 참관/견학 내용을 촬영하지 않겠으며, 해부견학 중에 있었던 내용을 외부로 발설하지 않겠습니다.</li>
+      <li>해부견학 중 이동전화를 소지 및 사용하지 않겠습니다.</li>
+      <li>해부견학 중 시신을 취급할 때 정중하게 예의를 지키겠습니다.</li>
+      <li>해부견학 중 음식물을 반입하지 않으며, 정숙한 분위기를 만들겠습니다.</li>
+      <li>본인은 해부견학 시 감염병(코로나19 등) 예방수칙을 준수하겠습니다.</li>
+    </ol>
+
+    <p class="closing">
+      상기 내용을 위반할 시 <b>‘시체 해부 및 보존에 관한 법률’</b> 및 <b>‘개인정보 보호법’</b> 위반에 따른
+      민·형사상의 책임에 동의하며 이에 서약합니다.
+    </p>
+
+    <div class="sign-zone">
+      <div class="fields">
+        <div class="field full">
+          <label for="affil">소 속 <span class="req">*</span></label>
+          <input type="text" id="affil" autocomplete="off" placeholder="예) ○○대학교 간호학과" />
+        </div>
+        <div class="field">
+          <label for="birth">생년월일 <span class="req">*</span></label>
+          <input type="date" id="birth" />
+        </div>
+        <div class="field">
+          <label for="name">이 름 <span class="req">*</span></label>
+          <input type="text" id="name" autocomplete="off" placeholder="홍길동" />
+        </div>
+        <div class="sigwrap">
+          <div class="sighead">
+            <label style="margin:0;">서 명 <span class="req">*</span></label>
+            <button type="button" class="link-btn" id="clearSig">다시 서명</button>
+          </div>
+          <div class="sigcanvas-box">
+            <canvas id="sigpad"></canvas>
+            <div class="sig-baseline"></div>
+            <div class="sig-hint" id="sigHint">이곳에 손가락으로 서명해 주세요</div>
+          </div>
+        </div>
+      </div>
+      <div class="submit-row">
+        <button class="primary-btn" id="submitBtn">서약서 제출</button>
+        <div class="err" id="errMsg"></div>
+      </div>
+    </div>
+
+    <p style="text-align:right;margin:18px 4px 0;font-size:13px;color:var(--ink-soft);">
+      이화여자대학교의료원 이화의료아카데미 귀하
+    </p>
+  </div>
+  <p class="footer-note" id="footNote">제출된 정보는 안전하게 저장됩니다.</p>
+</div>
+
+<!-- =================== 제출 완료 화면 =================== -->
+<div class="wrap" id="doneView" style="display:none;">
+  <div class="paper done-card">
+    <div class="done-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d6e66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h2 id="doneName">제출이 완료되었습니다</h2>
+    <p>서약서가 정상적으로 접수되었습니다.<br/>참여해 주셔서 감사합니다.</p>
+    <div class="sync-note" id="syncNote" style="display:none;">네트워크 상황에 따라 잠시 후 자동 전송됩니다.</div>
+    <button class="primary-btn" id="nextBtn" style="max-width:280px;margin:0 auto;">다음 참여자 작성하기</button>
+  </div>
+</div>
+
+<!-- =================== 관리자 화면 =================== -->
+<div class="wrap" id="adminView">
+  <div class="admin-head">
+    <div><h2>제출 현황</h2><span class="count" id="adminCount">0건</span></div>
+    <div class="admin-actions">
+      <button class="ghost-btn" id="refreshBtn">새로고침</button>
+      <button class="ghost-btn" id="syncBtn">동기화</button>
+      <button class="ghost-btn" id="exportCsv">CSV 내보내기</button>
+      <button class="ghost-btn" id="printBtn">인쇄</button>
+      <button class="ghost-btn" id="logoutBtn">서약서로 돌아가기</button>
+    </div>
+  </div>
+  <div class="status-bar" id="statusBar"></div>
+  <div class="table-card">
+    <div class="tbl-scroll">
+      <table id="adminTable">
+        <thead>
+          <tr>
+            <th style="width:46px;">No.</th>
+            <th>이름</th><th>소속</th><th>생년월일</th>
+            <th>서약일자</th><th>제출일시</th><th>상태</th><th>서명</th>
+            <th style="width:64px;"></th>
+          </tr>
+        </thead>
+        <tbody id="adminBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="adminEmpty">
+      <span class="big">아직 제출된 서약서가 없습니다</span>
+      참여자가 서약서를 제출하면 이곳에 표시됩니다.
+    </div>
+  </div>
+</div>
+
+<!-- =================== 로그인 모달 =================== -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h3>관리자 로그인</h3>
+    <p>제출 현황을 확인하려면 로그인하세요.</p>
+    <label for="adminId">아이디</label>
+    <input type="text" id="adminId" autocomplete="off" placeholder="ID" />
+    <label for="adminPw">비밀번호</label>
+    <input type="password" id="adminPw" placeholder="비밀번호" />
+    <button class="primary-btn" id="loginBtn">로그인</button>
+    <div class="err" id="loginErr"></div>
+    <button class="link-btn" id="cancelLogin" style="display:block;margin:10px auto 0;">취소</button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="서명" /></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================================================================
+     설정 — 여기 두 줄만 맞춰주세요
+     -------------------------------------------------------------------
+     1) ENDPOINT : Apps Script 배포 후 받은 웹앱 URL(.../exec)을 붙여넣기.
+                   비워두면 '이 기기에만 저장'되는 단독 모드로 동작합니다.
+     2) TOKEN    : Apps Script의 TOKEN 값과 반드시 동일하게.
+  =================================================================== */
+  var CONFIG = {
+    ENDPOINT: "https://script.google.com/a/macros/ewha.ac.kr/s/AKfycbyl0gNaee77nP4KLVha3v3VfuGLWS1PO3Atlr9IKGZiQ02-gVsJtNVt32LRNyoKtamx/exec",                 // 예: "https://script.google.com/macros/s/AKfy.../exec"
+    TOKEN:    "ewha-2026"
+  };
+
+  var STORE_KEY = "ewha_pledge_submissions_v2";
+  var ADMIN_ID = "admin", ADMIN_PW = "2602";
+
+  /* ---------- KST 날짜 ---------- */
+  function kstParts(){
+    var fmt = new Intl.DateTimeFormat("ko-KR",{
+      timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", hour12:false });
+    var o = {}; fmt.formatToParts(new Date()).forEach(function(p){ o[p.type]=p.value; });
+    return o;
+  }
+  function todayLabel(){ var p=kstParts(); return p.year+"년 "+parseInt(p.month,10)+"월 "+parseInt(p.day,10)+"일"; }
+  function nowStamp(){ var p=kstParts(); return p.year+"."+p.month+"."+p.day+" "+p.hour+":"+p.minute; }
+  document.getElementById("dateSlot").textContent = todayLabel();
+  if(CONFIG.ENDPOINT) document.getElementById("footNote").textContent = "제출된 정보는 중앙 서버(구글시트)로 안전하게 수합됩니다.";
+
+  /* ---------- 로컬 백업 저장소 (데이터 유실 방지) ---------- */
+  function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)||"[]"); }catch(e){ return []; } }
+  function save(arr){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(arr)); return true; }catch(e){ alert("저장 공간 오류로 데이터를 저장하지 못했습니다."); return false; } }
+  function unsyncedCount(){ return load().filter(function(x){ return !x.synced; }).length; }
+
+  /* ---------- 서버 통신 ---------- */
+  function postRecord(rec){
+    return fetch(CONFIG.ENDPOINT, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, // 단순요청 → CORS 프리플라이트 회피
+      body: JSON.stringify({ action:"add", token:CONFIG.TOKEN, record:rec })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.ok) throw new Error(j && j.error ? j.error : "server");
+      return j;
+    });
+  }
+  function listServer(){
+    var url = CONFIG.ENDPOINT + "?action=list&token=" + encodeURIComponent(CONFIG.TOKEN);
+    return fetch(url).then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.ok) throw new Error(j && j.error ? j.error : "server");
+      return j.data || [];
+    });
+  }
+  // 미전송 로컬 건들을 순서대로 전송
+  function flush(){
+    if(!CONFIG.ENDPOINT) return Promise.resolve({sent:0, pending:unsyncedCount()});
+    var arr = load();
+    var pending = arr.filter(function(x){ return !x.synced; });
+    var sent = 0;
+    return pending.reduce(function(chain, rec){
+      return chain.then(function(){
+        return postRecord(rec).then(function(){
+          var t = load(); // 최신 상태 재로드
+          for(var i=0;i<t.length;i++){ if(t[i].id===rec.id){ t[i].synced=true; } }
+          save(t); sent++;
+        });
+      });
+    }, Promise.resolve()).then(function(){
+      return {sent:sent, pending:unsyncedCount()};
+    }).catch(function(){
+      return {sent:sent, pending:unsyncedCount(), error:true};
+    });
+  }
+
+  /* ---------- 서명 캔버스 ---------- */
+  var canvas = document.getElementById("sigpad");
+  var ctx = canvas.getContext("2d");
+  var drawing=false, hasInk=false, last=null;
+  function setupCanvas(){
+    var ratio = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width*ratio);
+    canvas.height = Math.round(rect.height*ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.lineJoin="round"; ctx.lineCap="round"; ctx.lineWidth=2.6; ctx.strokeStyle="#15302b";
+  }
+  function pos(e){ var rect=canvas.getBoundingClientRect(); var pt=e.touches?e.touches[0]:e; return {x:pt.clientX-rect.left,y:pt.clientY-rect.top}; }
+  function start(e){ e.preventDefault(); drawing=true; last=pos(e); document.getElementById("sigHint").classList.add("hidden"); }
+  function move(e){ if(!drawing)return; e.preventDefault(); var p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; hasInk=true; }
+  function end(e){ if(e)e.preventDefault(); drawing=false; }
+  canvas.addEventListener("mousedown",start); canvas.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
+  canvas.addEventListener("touchstart",start,{passive:false}); canvas.addEventListener("touchmove",move,{passive:false}); canvas.addEventListener("touchend",end,{passive:false});
+  function clearSig(){ ctx.clearRect(0,0,canvas.width,canvas.height); hasInk=false; document.getElementById("sigHint").classList.remove("hidden"); }
+  document.getElementById("clearSig").addEventListener("click",clearSig);
+  var resizeT; window.addEventListener("resize",function(){ clearTimeout(resizeT); resizeT=setTimeout(function(){ setupCanvas(); clearSig(); },200); });
+  // 시트 셀/전송 용량을 위해 서명은 가로 600px로 축소 저장
+  function signatureDataUrl(){
+    var W=600, H=Math.round(W*(canvas.clientHeight/canvas.clientWidth));
+    var out=document.createElement("canvas"); out.width=W; out.height=H;
+    out.getContext("2d").drawImage(canvas,0,0,W,H);
+    return out.toDataURL("image/png");
+  }
+
+  /* ---------- 제출 ---------- */
+  function showError(m){ document.getElementById("errMsg").textContent=m||""; }
+  var submitBtn = document.getElementById("submitBtn");
+
+  submitBtn.addEventListener("click", function(){
+    var affil=document.getElementById("affil").value.trim();
+    var birth=document.getElementById("birth").value.trim();
+    var name =document.getElementById("name").value.trim();
+    if(!affil){ showError("소속을 입력해 주세요."); return; }
+    if(!birth){ showError("생년월일을 입력해 주세요."); return; }
+    if(!name){ showError("이름을 입력해 주세요."); return; }
+    if(!hasInk){ showError("서명을 입력해 주세요."); return; }
+    showError("");
+
+    var entry = {
+      id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
+      name:name, affil:affil, birth:birth.replace(/-/g,"."),
+      pledgeDate: todayLabel(), submittedAt: nowStamp(),
+      signature: signatureDataUrl(), synced:false
+    };
+    var arr = load(); arr.push(entry);
+    if(!save(arr)) return;                 // 1) 먼저 로컬에 안전 저장
+
+    submitBtn.disabled = true; submitBtn.textContent = "제출 중…";
+
+    flush().then(function(res){            // 2) 서버로 전송 시도
+      goDone(name, !!(CONFIG.ENDPOINT) && res.pending>0);
+    }).catch(function(){
+      goDone(name, !!CONFIG.ENDPOINT);
+    });
+  });
+
+  function goDone(name, pendingFlag){
+    document.getElementById("doneName").textContent = name+"님, 제출이 완료되었습니다";
+    document.getElementById("syncNote").style.display = pendingFlag ? "block" : "none";
+    submitBtn.disabled=false; submitBtn.textContent="서약서 제출";
+    document.getElementById("formView").style.display="none";
+    document.getElementById("doneView").style.display="block";
+    window.scrollTo(0,0);
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    document.getElementById("affil").value="";
+    document.getElementById("birth").value="";
+    document.getElementById("name").value="";
+    clearSig(); showError("");
+    document.getElementById("dateSlot").textContent=todayLabel();
+    document.getElementById("doneView").style.display="none";
+    document.getElementById("formView").style.display="block";
+    window.scrollTo(0,0);
+    flush(); // 미전송 건 백그라운드 재시도
+  });
+
+  /* ---------- 관리자 로그인 ---------- */
+  var loginOverlay=document.getElementById("loginOverlay");
+  function openLogin(){
+    document.getElementById("adminId").value="";
+    document.getElementById("adminPw").value="";
+    document.getElementById("loginErr").textContent="";
+    loginOverlay.classList.add("show");
+    setTimeout(function(){ document.getElementById("adminId").focus(); },50);
+  }
+  document.getElementById("openAdmin").addEventListener("click",openLogin);
+  document.getElementById("cancelLogin").addEventListener("click",function(){ loginOverlay.classList.remove("show"); });
+  loginOverlay.addEventListener("click",function(e){ if(e.target===loginOverlay) loginOverlay.classList.remove("show"); });
+  document.getElementById("loginBtn").addEventListener("click",doLogin);
+  document.getElementById("adminPw").addEventListener("keydown",function(e){ if(e.key==="Enter") doLogin(); });
+  function doLogin(){
+    var id=document.getElementById("adminId").value.trim();
+    var pw=document.getElementById("adminPw").value;
+    if(id===ADMIN_ID && pw===ADMIN_PW){ loginOverlay.classList.remove("show"); openAdminView(); }
+    else document.getElementById("loginErr").textContent="아이디 또는 비밀번호가 올바르지 않습니다.";
+  }
+
+  /* ---------- 관리자 화면 ---------- */
+  var adminData = [];
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+  function paint(list, fromServer){
+    adminData = list;
+    var body=document.getElementById("adminBody");
+    var empty=document.getElementById("adminEmpty");
+    var table=document.getElementById("adminTable");
+    document.getElementById("adminCount").textContent = list.length+"건";
+    if(list.length===0){ body.innerHTML=""; table.style.display="none"; empty.style.display="block"; return; }
+    table.style.display="table"; empty.style.display="none";
+    body.innerHTML = list.map(function(e,i){
+      var status = fromServer ? "<span class='pill s'>수합완료</span>"
+                              : (e.synced ? "<span class='pill s'>전송됨</span>" : "<span class='pill p'>미전송</span>");
+      var delCell = fromServer ? "" : "<button class='del-btn' data-del='"+e.id+"'>삭제</button>";
+      return "<tr>"
+        +"<td>"+(i+1)+"</td>"
+        +"<td class='name-cell'>"+esc(e.name)+"</td>"
+        +"<td>"+esc(e.affil)+"</td>"
+        +"<td>"+esc(e.birth)+"</td>"
+        +"<td>"+esc(e.pledgeDate)+"</td>"
+        +"<td>"+esc(e.submittedAt)+"</td>"
+        +"<td>"+status+"</td>"
+        +"<td><img class='sig-thumb' src='"+e.signature+"' alt='서명'/></td>"
+        +"<td>"+delCell+"</td>"
+        +"</tr>";
+    }).join("");
+  }
+
+  function setStatus(html){ document.getElementById("statusBar").innerHTML = html; }
+
+  function renderAdmin(){
+    var pend = unsyncedCount();
+    if(!CONFIG.ENDPOINT){
+      paint(load(), false);
+      setStatus("단독 모드 · 이 기기에만 저장됩니다. (중앙 수합을 쓰려면 설정의 ENDPOINT 입력)");
+      return;
+    }
+    setStatus("중앙 서버에서 불러오는 중…");
+    listServer().then(function(data){
+      paint(data, true);
+      var extra = pend>0 ? " · <span class='pending'>이 기기 미전송 "+pend+"건</span> (동기화 누르세요)" : "";
+      setStatus("<span class='live'>● 중앙 수합 연결됨</span> · 전체 "+data.length+"건"+extra);
+    }).catch(function(){
+      paint(load(), false);
+      setStatus("서버 연결 실패 — 이 기기의 로컬 기록을 표시합니다. 네트워크/URL을 확인하세요.");
+    });
+  }
+
+  function openAdminView(){
+    document.getElementById("formView").style.display="none";
+    document.getElementById("doneView").style.display="none";
+    document.getElementById("adminView").style.display="block";
+    renderAdmin(); window.scrollTo(0,0);
+  }
+  document.getElementById("logoutBtn").addEventListener("click",function(){
+    document.getElementById("adminView").style.display="none";
+    document.getElementById("formView").style.display="block";
+    window.scrollTo(0,0);
+  });
+  document.getElementById("refreshBtn").addEventListener("click", renderAdmin);
+  document.getElementById("syncBtn").addEventListener("click", function(){
+    if(!CONFIG.ENDPOINT){ alert("중앙 서버(ENDPOINT)가 설정되지 않았습니다."); return; }
+    setStatus("동기화 중…");
+    flush().then(function(res){
+      if(res.error) setStatus("일부 전송 실패 — 네트워크 확인 후 다시 시도하세요. (전송 "+res.sent+"건, 미전송 "+res.pending+"건)");
+      renderAdmin();
+    });
+  });
+
+  document.getElementById("adminBody").addEventListener("click", function(e){
+    var del=e.target.getAttribute("data-del");
+    if(del){
+      if(confirm("이 기록을 이 기기에서 삭제하시겠습니까?\n(중앙 서버에 이미 전송된 건은 구글시트에서 직접 삭제해야 합니다.)")){
+        save(load().filter(function(x){ return x.id!==del; }));
+        renderAdmin();
+      }
+      return;
+    }
+    if(e.target.classList.contains("sig-thumb")){
+      document.getElementById("lightboxImg").src=e.target.src;
+      document.getElementById("lightbox").classList.add("show");
+    }
+  });
+  document.getElementById("lightbox").addEventListener("click",function(){ this.classList.remove("show"); });
+
+  document.getElementById("exportCsv").addEventListener("click", function(){
+    if(adminData.length===0){ alert("내보낼 데이터가 없습니다."); return; }
+    var rows=[["번호","이름","소속","생년월일","서약일자","제출일시"]];
+    adminData.forEach(function(e,i){ rows.push([String(i+1),e.name,e.affil,e.birth,e.pledgeDate,e.submittedAt]); });
+    var csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\r\n");
+    var blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+    var p=kstParts(); var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="정보보호서약서_"+p.year+p.month+p.day+".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+  document.getElementById("printBtn").addEventListener("click",function(){ window.print(); });
+
+  /* ---------- 초기화 ---------- */
+  setupCanvas();
+  if(CONFIG.ENDPOINT){ flush(); }   // 페이지 로드 시 미전송 건 자동 재시도
+  window.addEventListener("online", function(){ if(CONFIG.ENDPOINT) flush(); });
+})();
+</script>
+</body>
+</html>
