@@ -92,7 +92,7 @@
   tbody td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:middle;}
   tbody tr:last-child td{border-bottom:0;}
   tbody tr:hover{background:#fafcfb;}
-  .sig-thumb{height:42px;width:auto;max-width:160px;border:1px solid var(--line-soft);border-radius:6px;background:#fff;cursor:pointer;}
+  .sig-thumb{height:54px;width:auto;max-width:200px;border:1px solid var(--line-soft);border-radius:6px;background:#fff;cursor:pointer;padding:2px;}
   .name-cell{font-weight:700;}
   .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
   .pill.s{background:var(--teal-soft);color:var(--teal-deep);}
@@ -324,32 +324,84 @@
     });
   }
 
-  /* ---------- 서명 캔버스 ---------- */
+  /* ---------- 서명 캔버스 (포인터 이벤트 · 곡선 보정) ---------- */
   var canvas = document.getElementById("sigpad");
   var ctx = canvas.getContext("2d");
-  var drawing=false, hasInk=false, last=null;
-  function setupCanvas(){
+  var drawing=false, hasInk=false, pts=[];
+
+  function setupCanvas(preserve){
+    var prev = (preserve && hasInk) ? canvas.toDataURL("image/png") : null;
     var ratio = window.devicePixelRatio || 1;
     var rect = canvas.getBoundingClientRect();
-    canvas.width = Math.round(rect.width*ratio);
-    canvas.height = Math.round(rect.height*ratio);
+    canvas.width  = Math.max(1, Math.round(rect.width  * ratio));
+    canvas.height = Math.max(1, Math.round(rect.height * ratio));
     ctx.setTransform(ratio,0,0,ratio,0,0);
-    ctx.lineJoin="round"; ctx.lineCap="round"; ctx.lineWidth=2.6; ctx.strokeStyle="#15302b";
+    ctx.lineJoin="round"; ctx.lineCap="round";
+    ctx.lineWidth=3; ctx.strokeStyle="#15302b";
+    if(prev){ var img=new Image(); img.onload=function(){ ctx.drawImage(img,0,0,rect.width,rect.height); }; img.src=prev; }
   }
-  function pos(e){ var rect=canvas.getBoundingClientRect(); var pt=e.touches?e.touches[0]:e; return {x:pt.clientX-rect.left,y:pt.clientY-rect.top}; }
-  function start(e){ e.preventDefault(); drawing=true; last=pos(e); document.getElementById("sigHint").classList.add("hidden"); }
-  function move(e){ if(!drawing)return; e.preventDefault(); var p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; hasInk=true; }
-  function end(e){ if(e)e.preventDefault(); drawing=false; }
-  canvas.addEventListener("mousedown",start); canvas.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
-  canvas.addEventListener("touchstart",start,{passive:false}); canvas.addEventListener("touchmove",move,{passive:false}); canvas.addEventListener("touchend",end,{passive:false});
-  function clearSig(){ ctx.clearRect(0,0,canvas.width,canvas.height); hasInk=false; document.getElementById("sigHint").classList.remove("hidden"); }
+  function getXY(e){ var r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+
+  // 점이 들어올 때마다 중간점을 잇는 2차 베지어로 부드럽게 그림
+  function strokeTo(p){
+    pts.push(p);
+    if(pts.length < 3){
+      var a=pts[0];
+      ctx.beginPath(); ctx.arc(a.x,a.y,ctx.lineWidth/2,0,Math.PI*2);
+      ctx.fillStyle=ctx.strokeStyle; ctx.fill();
+      return;
+    }
+    var n=pts.length, p0=pts[n-3], p1=pts[n-2], p2=pts[n-1];
+    var m1={x:(p0.x+p1.x)/2, y:(p0.y+p1.y)/2};
+    var m2={x:(p1.x+p2.x)/2, y:(p1.y+p2.y)/2};
+    ctx.beginPath(); ctx.moveTo(m1.x,m1.y);
+    ctx.quadraticCurveTo(p1.x,p1.y,m2.x,m2.y); ctx.stroke();
+  }
+  function down(e){
+    e.preventDefault();
+    drawing=true; hasInk=true; pts=[];
+    document.getElementById("sigHint").classList.add("hidden");
+    if(canvas.setPointerCapture && e.pointerId!=null){ try{ canvas.setPointerCapture(e.pointerId); }catch(_){} }
+    strokeTo(getXY(e));
+  }
+  function moveDraw(e){
+    if(!drawing) return;
+    e.preventDefault();
+    var evs = (e.getCoalescedEvents ? e.getCoalescedEvents() : null);  // 누락된 중간 좌표까지 복원 → 더 매끄럽게
+    if(evs && evs.length){ for(var i=0;i<evs.length;i++) strokeTo(getXY(evs[i])); }
+    else strokeTo(getXY(e));
+  }
+  function up(e){ if(e && e.preventDefault) e.preventDefault(); drawing=false; pts=[]; }
+
+  if(window.PointerEvent){
+    canvas.addEventListener("pointerdown",down);
+    canvas.addEventListener("pointermove",moveDraw);
+    canvas.addEventListener("pointerup",up);
+    canvas.addEventListener("pointercancel",up);
+    canvas.addEventListener("pointerleave",up);
+  } else { // 구형 브라우저 폴백
+    var tp=function(t){ return {clientX:t.clientX, clientY:t.clientY, preventDefault:function(){}}; };
+    canvas.addEventListener("mousedown",down);
+    canvas.addEventListener("mousemove",moveDraw);
+    window.addEventListener("mouseup",up);
+    canvas.addEventListener("touchstart",function(e){ e.preventDefault(); down(tp(e.touches[0])); },{passive:false});
+    canvas.addEventListener("touchmove", function(e){ e.preventDefault(); moveDraw(tp(e.touches[0])); },{passive:false});
+    canvas.addEventListener("touchend",  function(e){ e.preventDefault(); up(); },{passive:false});
+  }
+
+  function clearSig(){ ctx.clearRect(0,0,canvas.width,canvas.height); hasInk=false; pts=[]; document.getElementById("sigHint").classList.remove("hidden"); }
   document.getElementById("clearSig").addEventListener("click",clearSig);
-  var resizeT; window.addEventListener("resize",function(){ clearTimeout(resizeT); resizeT=setTimeout(function(){ setupCanvas(); clearSig(); },200); });
-  // 시트 셀/전송 용량을 위해 서명은 가로 600px로 축소 저장
+
+  // 화면 회전/리사이즈 시 기존 서명을 보존한 채 캔버스만 재설정
+  var resizeT; window.addEventListener("resize",function(){ clearTimeout(resizeT); resizeT=setTimeout(function(){ setupCanvas(true); },220); });
+
+  // 서명을 흰 배경 PNG(가로 600px)로 저장 → 관리자 페이지·구글시트 어디서나 또렷
   function signatureDataUrl(){
-    var W=600, H=Math.round(W*(canvas.clientHeight/canvas.clientWidth));
+    var W=600, H=Math.round(W*(canvas.clientHeight/canvas.clientWidth)) || 300;
     var out=document.createElement("canvas"); out.width=W; out.height=H;
-    out.getContext("2d").drawImage(canvas,0,0,W,H);
+    var octx=out.getContext("2d");
+    octx.fillStyle="#ffffff"; octx.fillRect(0,0,W,H);
+    octx.drawImage(canvas,0,0,W,H);
     return out.toDataURL("image/png");
   }
 
